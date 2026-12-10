@@ -58,11 +58,16 @@ class AtualizarOrganograma extends Command
                 ORDER BY codset");
 
             $this->info('Consultando pessoas dos setores…');
-            // Servidores e docentes ativos de cada setor (sem estagiários). 'Servidor Designado' fica de fora: a mesma pessoa já vem como 'Servidor'.
+            // Servidores, docentes e estagiários ativos e docentes aposentados de cada setor (páginas de Pessoas).
+            // 'Servidor Designado' fica de fora: a mesma pessoa já vem como 'Servidor'.
             $pessoas = DB::fetchAll("SELECT DISTINCT codpes, nompes, codset, nomabvset, tipvinext, nomfnc, codema, numtelfmt
                 FROM LOCALIZAPESSOA
-                WHERE sitatl = 'A'
-                  AND tipvinext IN ('Servidor', 'Docente')
+                -- 'Estagi%rio': o acento no texto da consulta não casa com o charset do replicado
+                WHERE ((sitatl = 'A' AND (tipvinext IN ('Servidor', 'Docente') OR tipvinext LIKE 'Estagi%rio'))
+                       OR (sitatl = 'P' AND tipvinext = 'Docente Aposentado'
+                           -- falecidos ficam de fora (COMPLPESSOA.dtaflc = data de falecimento)
+                           AND NOT EXISTS (SELECT 1 FROM COMPLPESSOA c
+                                           WHERE c.codpes = LOCALIZAPESSOA.codpes AND c.dtaflc IS NOT NULL)))
                   AND (codset IN (SELECT codset FROM SETOR WHERE codund = {$codund})
                        OR (codset IS NULL AND nomabvset IN (SELECT nomabvset FROM SETOR WHERE codund = {$codund})))
                 ORDER BY codset, nompes");
@@ -133,10 +138,10 @@ class AtualizarOrganograma extends Command
             'updated_at' => $agora,
         ], $desig ?? []);
 
-        // Uma linha por pessoa em cada setor (a mesma pessoa pode ter mais de uma linha em LOCALIZAPESSOA)
+        // Uma linha por pessoa e vínculo em cada setor (a mesma pessoa pode ter mais de uma linha em LOCALIZAPESSOA)
         $linhasPessoa = [];
         foreach ($pessoas ?? [] as $p) {
-            $chave = (int) $p['codset'] . '|' . (int) $p['codpes'];
+            $chave = (int) $p['codset'] . '|' . (int) $p['codpes'] . '|' . ($p['tipvinext'] ?? '');
             if (isset($linhasPessoa[$chave])) {
                 continue;
             }

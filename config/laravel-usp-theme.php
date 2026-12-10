@@ -3,7 +3,22 @@
 $menu = [
     [
         'text' => '<i class="fas fa-sitemap"></i> Organograma',
-        'url' => '/',
+        'submenu' => [
+            ['text' => 'Funcionários', 'url' => '/'],
+            ['text' => 'Docentes', 'url' => 'organograma/docentes'],
+            ['text' => 'Estagiários', 'url' => 'organograma/estagiarios'],
+        ],
+    ],
+    [
+        'text' => '<i class="fas fa-users"></i> Pessoas',
+        'submenu' => [
+            ['text' => 'Funcionários', 'url' => 'pessoas/funcionarios'],
+            ['text' => 'Funcionários chefes', 'url' => 'pessoas/chefes'],
+            ['text' => 'Chefes de departamento', 'url' => 'pessoas/chefes-departamento'],
+            ['text' => 'Docentes', 'url' => 'pessoas/docentes'],
+            ['text' => 'Estagiários', 'url' => 'pessoas/estagiarios'],
+            ['text' => 'Docentes aposentados', 'url' => 'pessoas/docentes-aposentados'],
+        ],
     ],
 ];
 

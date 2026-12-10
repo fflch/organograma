@@ -29,17 +29,39 @@
   #organograma .stat span { font-size: 11px; color: var(--muted); }
   #organograma .stat.alerta b { color: var(--alerta); }
   #organograma .stat[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -1px; }
-  #organograma .ferramentas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
-  #organograma input[type=search] {
+  /* barra de ferramentas: linha própria, abaixo do título · busca | opções de exibição | ações */
+  #organograma .ferramentas {
+    flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+    padding-top: 12px; border-top: 1px solid #eeece6;
+  }
+  #organograma .ferramentas .busca { flex: 1 1 240px; max-width: 360px; }
+  #organograma .ferramentas .busca input { width: 100%; }
+  #organograma .ferramentas .opcoes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #organograma .ferramentas .opcoes::before { content: "Exibir"; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 650; margin-right: 2px; }
+  #organograma .ferramentas .acoes { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  #organograma .grupo-btn { display: inline-flex; }
+  #organograma .grupo-btn .org-btn { border-radius: 0; margin-left: -1px; }
+  #organograma .grupo-btn .org-btn:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  #organograma .grupo-btn .org-btn:last-child { border-radius: 0 8px 8px 0; }
+  #organograma button.org-btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #organograma input[type=search] { height: 34px; box-sizing: border-box;
     font: inherit; font-size: 13px; padding: 7px 11px; width: 240px;
     border: 1px solid var(--line); border-radius: 8px; background: #fff;
   }
-  #organograma button.org-btn {
+  #organograma button.org-btn { height: 34px; box-sizing: border-box;
     font: inherit; font-size: 12.5px; padding: 7px 11px; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--line); background: #fff; color: var(--ink);
   }
   #organograma button.org-btn:hover { background: #f0eee8; }
-  #organograma label.chk { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  /* opções como "chips" liga/desliga */
+  #organograma label.chk {
+    font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
+    height: 34px; box-sizing: border-box; padding: 0 12px; margin: 0; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+    user-select: none; transition: background .15s, color .15s, border-color .15s;
+  }
+  #organograma label.chk input { margin: 0; accent-color: var(--ink); }
+  #organograma label.chk:hover { border-color: #b9b5aa; }
+  #organograma label.chk:has(input:checked) { color: var(--ink); background: #efeee9; border-color: #b9b5aa; font-weight: 550; }
 
   #organograma .org-mapa { position: relative; overflow: hidden; }
   #organograma svg#mapa { width: 100%; height: 100%; display: block; cursor: grab; }
@@ -72,6 +94,8 @@
   #organograma .org-card .chefe .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
   #organograma .pct { flex: none; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #eef0fb; color: var(--divisao); font-variant-numeric: tabular-nums; }
   #organograma .pct.apoio { background: #e7f4f2; color: var(--servico); }
+  #organograma .org-card .vice { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #organograma .org-card .vice small { color: var(--muted); }
   #organograma .org-card .fnc { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -1px; }
   #organograma .org-card .equipe { font-size: 10.5px; color: var(--ink); display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; }
   #organograma .org-card .equipe b { font-variant-numeric: tabular-nums; }
@@ -96,7 +120,6 @@
   #organograma .org-card.sem .chefe { color: var(--alerta); font-weight: 650; border-top-color: #f4c9c5; }
   #organograma .org-card.inativo { opacity: .55; background: repeating-linear-gradient(135deg, #fff 0 6px, #f3f2ee 6px 12px); }
   #organograma .org-card.inativo .chefe { color: var(--muted); font-weight: 400; }
-  #organograma .org-card.selecionado { box-shadow: 0 0 0 3px var(--ink); }
   #organograma .node.apagado { opacity: .18; }
   #organograma .node.realce .org-card { box-shadow: 0 0 0 3px #f2b705, 0 6px 18px rgba(0,0,0,.15); }
 
@@ -104,31 +127,6 @@
   #organograma .link.apagado { opacity: .2; }
   #organograma .toggle circle { fill: #fff; stroke: #9a968b; stroke-width: 1.2px; cursor: pointer; }
   #organograma .toggle text { font-size: 10px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: var(--font); font-weight: 600; }
-
-  /* painel lateral */
-  #organograma .org-painel {
-    position: absolute; top: 0; right: 0; height: 100%; width: 380px; max-width: 92vw;
-    background: var(--panel); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.06);
-    transform: translateX(100%); transition: transform .2s ease; overflow-y: auto; padding: 20px 22px 30px;
-  }
-  #organograma .org-painel.aberto { transform: none; }
-  #organograma .org-painel .fechar { position: absolute; top: 12px; right: 12px; border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--muted); }
-  #organograma .org-painel .tipo { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--cor); }
-  #organograma .org-painel h2 { margin: 4px 0 2px; font-size: 20px; }
-  #organograma .org-painel .nome { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
-  #organograma .org-painel dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12.5px; margin: 0 0 18px; }
-  #organograma .org-painel dt { color: var(--muted); }
-  #organograma .org-painel dd { margin: 0; overflow-wrap: anywhere; }
-  #organograma .org-painel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; font-weight: 650; }
-  #organograma .pessoa { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; }
-  #organograma .pessoa b { display: block; font-size: 13px; }
-  #organograma .pessoa span { color: var(--muted); font-size: 11.5px; }
-  #organograma .pessoa.chefe { border-left: 4px solid var(--ink); }
-  #organograma .aviso { background: var(--alerta-bg); color: var(--alerta); border: 1.5px dashed var(--alerta); border-radius: 9px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
-  #organograma details summary { cursor: pointer; font-size: 12.5px; color: var(--muted); margin: 10px 0 6px; }
-  #organograma .sub { list-style: none; padding: 0; margin: 0; font-size: 12.5px; }
-  #organograma .sub li { padding: 4px 0; border-bottom: 1px solid #f0eee8; cursor: pointer; }
-  #organograma .sub li:hover { color: var(--divisao); }
 
   /* resumo por área */
   #organograma #resumo {
@@ -161,7 +159,7 @@
   #organograma table.apoio tr:hover td { background: #f4f3ee; }
 
   @media print {
-    #organograma .org-topo .ferramentas, #organograma .org-painel, #organograma .toggle { display: none !important; }
+    #organograma .org-topo .ferramentas, #organograma .toggle { display: none !important; }
   }
 
   #organograma {
@@ -169,7 +167,6 @@
     background: var(--bg); color: var(--ink); font-family: var(--font);
     border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   }
-  #organograma .org-painel dt { font-weight: 400; }
   #organograma .titulo h1 { color: var(--ink); }
   #organograma-vazio { padding: 40px; text-align: center; color: #6b6f78; }
 </style>
@@ -185,32 +182,39 @@
 <div id="organograma">
 <header class="org-topo">
   <div class="titulo">
-    <h1>Organograma {{ $sigla }} · Unidade {{ $codund }}</h1>
+    <h1>Organograma {{ $sigla }} · {{ $modos[$modo]['titulo'] }} <small style="font-weight:400;color:var(--muted)">· Unidade {{ $codund }}</small></h1>
     <p id="sub"></p>
   </div>
   <div class="stats">
-    <button class="stat" id="stTotal" title="Mostrar todos"><b id="nTotal">–</b><span>setores ativos</span></button>
-    <button class="stat" id="stCom" title="Destacar setores com chefe"><b id="nCom">–</b><span>com chefe</span></button>
-    <button class="stat alerta" id="stSem" title="Destacar setores sem chefe"><b id="nSem">–</b><span>sem chefe</span></button>
-    <div class="stat soma" title="Soma das % de gratificação (Anexos II e III) de toda a unidade"><b id="nSoma">–</b><span>Σ % unidade</span></div>
-    <div class="stat" title="Servidores ativos nos setores visíveis"><b id="nPessoas">–</b><span>pessoas</span></div>
+    <button class="stat" id="stTotal" title="Mostrar todos"><b id="nTotal">–</b><span>{{ ['funcionarios' => 'setores ativos', 'docentes' => 'departamentos', 'estagiarios' => 'setores com estagiários'][$modo] }}</span></button>
+    <button class="stat" id="stCom" @if ($modo === 'estagiarios') style="display:none" @endif title="Destacar setores com chefe"><b id="nCom">–</b><span>com chefe</span></button>
+    <button class="stat alerta" id="stSem" @if ($modo !== 'funcionarios') style="display:none" @endif title="Destacar setores sem chefe"><b id="nSem">–</b><span>sem chefe</span></button>
+    <div class="stat soma" @if ($modo !== 'funcionarios') style="display:none" @endif title="Soma das % de gratificação (Anexos II e III) de toda a unidade"><b id="nSoma">–</b><span>Σ % unidade</span></div>
+    <div class="stat" title="{{ $modos[$modo]['titulo'] }} da unidade"><b id="nPessoas">–</b><span>{{ ['funcionarios' => 'pessoas', 'docentes' => 'docentes', 'estagiarios' => 'estagiários'][$modo] }}</span></div>
   </div>
   <div class="ferramentas">
-    <input type="search" id="busca" placeholder="Buscar setor, sigla ou pessoa…" aria-label="Buscar">
-    <label class="chk"><input type="checkbox" id="incluiApoio" checked> <span id="lbApoio">somar assessoria/apoio (Anexo III)</span></label>
-    <label class="chk"><input type="checkbox" id="mostraDeptos"> mostrar Deptos. e secretarias</label>
-    <label class="chk"><input type="checkbox" id="mostraBib"> mostrar Biblioteca</label>
-    <button class="org-btn" id="btResumo" aria-pressed="false">Resumo por área</button>
-    <button class="org-btn" id="btExpandir">Expandir tudo</button>
-    <button class="org-btn" id="btRecolher">Recolher</button>
-    <button class="org-btn" id="btAjustar">Ajustar à tela</button>
+    <div class="busca">
+      <input type="search" id="busca" placeholder="Buscar setor, sigla ou pessoa…" aria-label="Buscar">
+    </div>
+    <div class="opcoes" @if ($modo !== 'funcionarios') style="display:none" @endif role="group" aria-label="Opções de exibição">
+      <label class="chk" title="Somar as funções de assessoria/apoio (Anexo III) nas %"><input type="checkbox" id="incluiApoio" checked><span id="lbApoio">somar apoio (Anexo III)</span></label>
+      <label class="chk" title="Só visual: mostra ou esconde os Departamentos no desenho"><input type="checkbox" id="mostraDeptos"><span>secretarias</span></label>
+      <label class="chk" title="Só visual: mostra ou esconde o ramo da Biblioteca no desenho"><input type="checkbox" id="mostraBib"><span>Biblioteca</span></label>
+    </div>
+    <div class="acoes">
+      <button class="org-btn" id="btResumo" @if ($modo !== 'funcionarios') style="display:none" @endif aria-pressed="false">Resumo por área</button>
+      <div class="grupo-btn" role="group" aria-label="Visualização">
+        <button class="org-btn" id="btExpandir">Expandir tudo</button>
+        <button class="org-btn" id="btRecolher">Recolher</button>
+        <button class="org-btn" id="btAjustar">Ajustar à tela</button>
+      </div>
+    </div>
   </div>
 </header>
 <main class="org-mapa">
   <svg id="mapa"></svg>
-  <div class="legenda" id="legenda"></div>
+  <div class="legenda" id="legenda" @if ($modo === 'docentes') style="display:none" @endif></div>
   <section id="resumo" aria-label="Resumo por grande área"></section>
-  <aside class="org-painel" id="painel" aria-live="polite"></aside>
   <div id="dica" role="tooltip"></div>
 </main>
 </div>
@@ -224,17 +228,24 @@
 <script src="js/d3.min.js"></script>
 <script>
   const DADOS = @json($dados);
+  // funcionarios (principal, com as % de gratificação) · docentes · estagiarios (só a contagem de pessoas)
+  const MODO = @json($modo), FUNC = MODO === "funcionarios";
+  const URL_LISTA = @json(route('pessoas', [$modo === 'funcionarios' ? 'funcionarios' : $modo, '__SIGLA__']));
+  const URL_SETOR = @json(route('setor', ['sigla' => '__SIGLA__']));
+  const urlSetor = sigla => URL_SETOR.replace("__SIGLA__", encodeURIComponent(sigla));
 
   const CORES = {
     "Unidade": "var(--unidade)", "Divisão": "var(--divisao)", "Serviço": "var(--servico)",
     "Seção": "var(--secao)", "Setor": "var(--setor)", "Departamento de Ensino": "var(--depto)",
   };
   const ORDEM_TIPO = ["Unidade", "Divisão", "Serviço", "Seção", "Setor", "Departamento de Ensino"];
-  let mostrarDeptos = false, mostrarBib = false;
+  let mostrarDeptos = !FUNC, mostrarBib = !FUNC;
   const DEPTO = "Departamento de Ensino";
-  // conta: entra nas somas · visivel: aparece no organograma
-  const conta = n => n.ativo && (mostrarDeptos || n.tipo !== DEPTO);
-  const visivel = n => conta(n) && (mostrarBib || !n.naBib);
+  // fora do organograma de funcionários, só os ramos que têm alguém daquele vínculo
+  // conta: entra nas somas e nos números do topo · visivel: aparece no desenho.
+  // "mostrar secretarias" e "mostrar Biblioteca" são só visuais (deixam o desenho mais compacto): não mudam os números.
+  const conta = n => n.ativo && (FUNC || n.pai === null || n.temGente);
+  const visivel = n => conta(n) && (mostrarDeptos || n.tipo !== DEPTO) && (mostrarBib || !n.naBib);
   const cor = t => CORES[t] || "var(--outro)";
   const W = 200, H = 140, GX = 22, GY = 64;
 
@@ -247,7 +258,9 @@
   DADOS.nos.forEach(n => {
     // Departamento: chefe e vice são docentes e não aparecem; quem responde no card é a secretaria
     n.ehDepto = n.tipo === DEPTO;
-    n.chefes = n.pessoas.filter(p => p.papel === (n.ehDepto ? "secretario" : "chefe"));
+    // no organograma de docentes, o departamento mostra o chefe (docente); nos outros, a secretaria
+    n.secDepto = n.ehDepto && MODO !== "docentes";
+    n.chefes = n.pessoas.filter(p => p.papel === (n.secDepto ? "secretario" : "chefe"));
     n.semChefe = n.ativo && n.chefes.length === 0;
   });
 
@@ -258,7 +271,7 @@
   const zoom = d3.zoom().scaleExtent([0.15, 2.5]).on("zoom", e => g.attr("transform", e.transform));
   svg.call(zoom).on("dblclick.zoom", null);
 
-  let mostrarInativos = false, filtro = null, selecionado = null;
+  let mostrarInativos = false, filtro = null;
   const recolhidos = new Set();
 
   function montarArvore() {
@@ -281,6 +294,8 @@
   const fmtPct = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
   const filhosDe = new Map();
   DADOS.nos.forEach(n => { if (n.pai !== null) { if (!filhosDe.has(n.pai)) filhosDe.set(n.pai, []); filhosDe.get(n.pai).push(n); } });
+  const marcaGente = n => (n.temGente = (filhosDe.get(n.id) || []).map(marcaGente).some(Boolean) || n.equipe.length > 0);
+  DADOS.nos.filter(n => n.pai === null).forEach(marcaGente);
   function calcular() {
     const visita = n => {
       const somadas = n.pessoas.filter(p => p.conta && (p.anexo === "II" || incluirApoio));
@@ -299,12 +314,18 @@
     const raiz = DADOS.nos.find(n => n.pai === null && n.tipo === "Unidade");
     const kids = (filhosDe.get(raiz.id) || []).filter(conta);
     const lista = [];
-    if (raiz.proprio) lista.push({ nome: "Diretoria (próprio)", sub: "funções lotadas na própria Diretoria", chefia: raiz.propChefia, apoio: raiz.propApoio, ids: [raiz.id] });
+    // Diretoria: a chefia própria numa linha; a secretaria (assessoria/apoio, Anexo III, lotada na Diretoria) em outra
+    if (raiz.propChefia) lista.push({ nome: "Diretoria (próprio)", sub: "chefia lotada na própria Diretoria", chefia: raiz.propChefia, apoio: 0, ids: [raiz.id] });
+    const secDir = raiz.pessoas.filter(p => p.anexo === "III" && p.conta);
+    if (secDir.length) lista.push({
+      nome: "Secretaria da Diretoria",
+      sub: secDir.map(p => p.nome.split(" ")[0]).join(", ") + (incluirApoio ? "" : " · não somado"),
+      chefia: 0, apoio: raiz.propApoio, ids: [raiz.id] });
     const deptos = kids.filter(n => n.tipo === "Departamento de Ensino");
     kids.filter(n => n.tipo !== "Departamento de Ensino").forEach(n =>
       lista.push({ nome: n.nome, sub: n.sigla + (visivel(n) ? "" : " · oculto no organograma"), chefia: n.ramoChefia, apoio: n.ramoApoio, ids: [n.id], bib: n.naBib }));
     if (deptos.length) lista.push({
-      nome: "Departamentos de Ensino", sub: `${deptos.length} departamentos`,
+      nome: "Departamentos de Ensino", sub: `${deptos.length} departamentos${mostrarDeptos ? "" : " · ocultos no organograma"}`,
       chefia: deptos.reduce((s, n) => s + n.ramoChefia, 0), apoio: deptos.reduce((s, n) => s + n.ramoApoio, 0), ids: deptos.map(n => n.id) });
     lista.forEach(a => a.total = a.chefia + a.apoio);
     lista.sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, "pt"));
@@ -326,19 +347,27 @@
           <div class="trilho"><div class="barra" style="width:${(a.total / max * 100).toFixed(1)}%"></div></div>
           ${incluirApoio && a.apoio ? `<span class="det">chefia ${fmtPct(a.chefia)} + apoio ${fmtPct(a.apoio)}</span>` : ""}
         </div>`).join("")}
-      <div class="area total"><span class="nm">Total da unidade <small>${mostrarDeptos ? "com" : "sem"} Departamentos de Ensino e Secretarias de Departamento</small></span><span class="vl">${fmtPct(total)}<small>(100%)</small></span></div>
+      <div class="area total"><span class="nm">Total da unidade <small>todos os setores ativos</small></span><span class="vl">${fmtPct(total)}<small>(100%)</small></span></div>
       ${tabelaApoio()}`;
     el.querySelector(".fechar").onclick = () => alternarResumo(false);
     el.querySelectorAll("table.apoio tr[data-set]").forEach(tr => tr.onclick = () => {
       const id = +tr.dataset.set, n = porId.get(id);
-      if (n.naBib && !mostrarBib) { document.getElementById("mostraBib").checked = true; mostrarBib = true; atualizarTudo(); }
+      revelar([id]);
       localizar([id]);
     });
     el.querySelectorAll(".area[data-i]").forEach(row => row.onclick = () => {
       const a = lista[+row.dataset.i];
-      if (a.bib && !mostrarBib) { document.getElementById("mostraBib").checked = true; mostrarBib = true; atualizarTudo(); }
+      revelar(a.ids);
       localizar(a.ids);
     });
+  }
+  // liga "mostrar secretarias"/"mostrar Biblioteca" se algum setor a localizar estiver oculto no desenho
+  function revelar(ids) {
+    const nos = ids.map(id => porId.get(id));
+    let muda = false;
+    if (!mostrarDeptos && nos.some(n => n.tipo === DEPTO)) { mostrarDeptos = document.getElementById("mostraDeptos").checked = true; muda = true; }
+    if (!mostrarBib && nos.some(n => n.naBib)) { mostrarBib = document.getElementById("mostraBib").checked = true; muda = true; }
+    if (muda) atualizarTudo();
   }
   function tabelaApoio() {
     const linhas = [];
@@ -366,30 +395,42 @@
     ids.forEach(marca);
     gNos.selectAll("g.node").classed("apagado", d => !alvo.has(d.data.id)).classed("realce", false);
     gLinks.selectAll("path.link").classed("apagado", d => !alvo.has(d.target.data.id));
-    if (ids.length === 1) abrirPainel(ids[0]);
   }
 
   function estatisticas() {
-    const at = DADOS.nos.filter(visivel);
+    const todos = DADOS.nos.filter(conta);
+    // no de docentes, os números são dos departamentos (a Diretoria fica de fora da contagem)
+    // no de estagiários, só os setores que têm estagiário (sem os que só ligam um ramo)
+    const at = MODO === "docentes" ? todos.filter(n => n.tipo === DEPTO)
+             : MODO === "estagiarios" ? todos.filter(n => n.equipe.length > 0) : todos;
     document.getElementById("nTotal").textContent = at.length;
     document.getElementById("nCom").textContent = at.filter(n => !n.semChefe).length;
     document.getElementById("nSem").textContent = at.filter(n => n.semChefe).length;
-    document.getElementById("nPessoas").textContent = at.reduce((s, n) => s + n.equipe.length, 0);
+    document.getElementById("nPessoas").textContent = todos.reduce((s, n) => s + n.equipe.length, 0);
+    // "sem chefe" some no de docentes se todos os departamentos têm chefe
+    if (MODO === "docentes") document.getElementById("stSem").style.display = at.some(n => n.semChefe) ? "" : "none";
   }
 
+  // vice no card: só no organograma de docentes (Vice Ch Depart, Vice Dir…)
+  function linhaVice(n) {
+    if (MODO !== "docentes" || !n.ativo) return "";
+    const v = n.pessoas.filter(p => p.papel === "vice");
+    if (!v.length) return "";
+    return `<div class="vice" title="${esc(v.map(p => p.nome + " · " + p.funcao).join("\n"))}"><small>Vice:</small> ${esc(v[0].nome)}${v.length > 1 ? ` <small>+${v.length - 1}</small>` : ""}</div>`;
+  }
   function linhaChefe(n) {
     if (!n.ativo) return `Desativado em ${fmtData(n.desativado) || "—"}`;
-    if (!n.chefes.length) return n.ehDepto ? "⚠ Sem secretaria designada" : "⚠ Sem chefe designado";
+    if (!n.chefes.length) return n.secDepto ? "⚠ Sem secretaria designada" : "⚠ Sem chefe designado";
     const c = n.chefes[0];
     const extra = n.chefes.length > 1 ? ` <small>+${n.chefes.length - 1}</small>` : "";
     const pill = c.pct != null ? `<span class="pct" title="${esc(c.funcao)} · nível ${String(c.nivel).padStart(2, "0")}">${fmtPct(c.pct)}</span>` : "";
     return `<span class="nm">${esc(c.nome)}${extra}</span>${pill}`;
   }
-  const VINCULOS = [["Servidor", "serv."], ["Docente", "doc."]];
+  const VINCULOS = [["Servidor", "serv."], ["Docente", "doc."], ["Estagiário", "estag."]];
   const porVinculo = n => VINCULOS.map(([v, ab]) => ({ v, ab, lista: n.equipe.filter(p => p.vinculo === v) })).filter(g => g.lista.length);
   function linhaEquipe(n) {
     if (!n.ativo) return "";
-    if (!n.equipe.length) return `<div class="equipe vazia">👥 ninguém lotado</div>`;
+    if (!n.equipe.length) return FUNC ? `<div class="equipe vazia">👥 ninguém lotado</div>` : "";
     const det = porVinculo(n).map(g => `${g.lista.length} ${g.ab}`).join(" · ");
     return `<div class="equipe" data-id="${n.id}">👥 <b>${n.equipe.length}</b> <small>${n.equipe.length === 1 ? "pessoa" : "pessoas"} · ${det}</small></div>`;
   }
@@ -426,6 +467,7 @@
     if (el && !el.contains(e.relatedTarget)) dica.style.display = "none";
   });
   function linhaRamo(d) {
+    if (!FUNC) return "";
     const n = d.data;
     if (!n.ativo) return "";
     const temFilhos = (filhosDe.get(n.id) || []).some(visivel);
@@ -447,7 +489,8 @@
     if (!kids.length) { d.w = W; return; }
     const blocos = [];
     // filhos diretos da Diretoria ficam sempre lado a lado (empilhar sugere subordinação)
-    const empilha = k => !k.children && (d.depth > 0 || k.data.tipo === DEPTO);
+    // Departamentos sob a Diretoria vão empilhados; no de docentes eles são o assunto e ficam lado a lado
+    const empilha = k => !k.children && (d.depth > 0 || (MODO !== "docentes" && k.data.tipo === DEPTO));
     kids.filter(k => !empilha(k)).forEach(k => { layout(k, y + H + GY); blocos.push({ sub: k, w: k.w }); });
     const folhas = kids.filter(empilha);
     let col = null, tipoAnt = null;
@@ -497,7 +540,8 @@
       .attr("transform", d => `translate(${d.x},${d.y})`);
     ent.append("foreignObject").attr("x", -W / 2).attr("y", 0).attr("width", W).attr("height", H)
       .append("xhtml:div").attr("class", "org-card")
-      .on("click", (e, d) => abrirPainel(d.data.id));
+      // funcionários: página do setor · docentes/estagiários: a lista deles no setor
+      .on("click", (e, d) => { window.location.href = FUNC ? urlSetor(d.data.sigla) : URL_LISTA.replace("__SIGLA__", encodeURIComponent(d.data.sigla)); });
     const tg = ent.append("g").attr("class", "toggle").attr("transform", `translate(0,${H + 11})`)
       .on("click", (e, d) => {
         const id = d.data.id;
@@ -510,13 +554,14 @@
     const todos = ent.merge(nos);
     todos.transition(t).attr("transform", d => `translate(${d.x},${d.y})`);
     todos.select(".org-card")
-      .attr("class", d => "org-card" + (d.data.semChefe ? " sem" : "") + (!d.data.ativo ? " inativo" : "") + (d.data.id === selecionado ? " selecionado" : ""))
+      .attr("class", d => "org-card" + (d.data.semChefe ? " sem" : "") + (!d.data.ativo ? " inativo" : ""))
       .style("--cor", d => cor(d.data.tipo))
       .html(d => `
         <div class="topo"><span class="sigla">${esc(d.data.sigla)}</span><span class="tipo">${esc(d.data.tipo === "Departamento de Ensino" ? "Depto. Ensino" : d.data.tipo)}</span></div>
         <div class="nome" title="${esc(d.data.nome)}">${esc(d.data.nome)}</div>
         <div class="chefe">${linhaChefe(d.data)}</div>
         ${d.data.ativo && d.data.chefes.length ? `<div class="fnc" title="${esc(d.data.chefes[0].funcao)}">${esc(d.data.chefes[0].funcao)}</div>` : ""}
+        ${linhaVice(d.data)}
         ${linhaEquipe(d.data)}
         ${linhaRamo(d)}`);
     todos.select(".toggle").style("display", d => (d.children || d._children) ? null : "none");
@@ -560,59 +605,6 @@
     svg.transition().duration(dur).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(k));
   }
 
-  function abrirPainel(id) {
-    const n = porId.get(id);
-    selecionado = id;
-    gNos.selectAll(".org-card").classed("selecionado", d => d.data.id === id);
-    const pai = porId.get(n.pai);
-    const filhos = DADOS.nos.filter(f => f.pai === id && visivel(f));
-    const grupo = p => n.pessoas.filter(x => x.papel === p);
-    const grat = p => p.pct == null ? `<span style="float:right;font-size:10.5px">fora dos anexos</span>`
-      : `<span class="pct ${p.anexo === "III" ? "apoio" : ""}" style="float:right" title="Anexo ${p.anexo} · nível ${String(p.nivel).padStart(2, "0")}">${fmtPct(p.pct)}</span>`;
-    const card = (p, cls = "") => `<div class="pessoa ${cls}">${grat(p)}<b>${esc(p.nome)}</b><span>${esc(p.funcao)}${p.nivel ? " (nível " + String(p.nivel).padStart(2, "0") + ")" : ""}${p.codpes ? " · nº USP " + esc(p.codpes) : ""}${p.desde ? " · desde " + fmtData(p.desde) : ""}${p.pct != null && !p.conta ? " · mesma função já contada" : ""}</span></div>`;
-    const outros = grupo("outro");
-    const el = document.getElementById("painel");
-    el.style.setProperty("--cor", cor(n.tipo));
-    el.innerHTML = `
-      <button class="fechar" aria-label="Fechar">×</button>
-      <div class="tipo">${esc(n.tipo)}${n.ativo ? "" : " · desativado"}</div>
-      <h2>${esc(n.sigla)}</h2>
-      <p class="nome">${esc(n.nome)}</p>
-      <dl>
-        <dt>Código</dt><dd>${n.id}</dd>
-        <dt>Superior</dt><dd>${pai ? esc(pai.sigla) + " (" + pai.id + ")" : "—"}</dd>
-        ${n.email ? `<dt>E-mail</dt><dd>${esc(n.email)}</dd>` : ""}
-        ${n.tel ? `<dt>Telefone</dt><dd>${esc(n.tel)}</dd>` : ""}
-        ${n.criado ? `<dt>Criado em</dt><dd>${fmtData(n.criado)}</dd>` : ""}
-        ${n.desativado ? `<dt>Desativado em</dt><dd>${fmtData(n.desativado)}</dd>` : ""}
-      </dl>
-      ${n.ativo ? `<h3>Gratificação (% do Reitor)</h3><dl>
-        <dt>Chefia (Anexo II)</dt><dd>${fmtPct(n.propChefia)}</dd>
-        ${incluirApoio ? `<dt>Apoio (Anexo III)</dt><dd>${fmtPct(n.propApoio)}</dd>` : ""}
-        <dt><b>Σ do ramo</b></dt><dd><b>${fmtPct(n.ramo)}</b>${n.ramo !== n.proprio ? ` <span style="color:var(--muted)">(chefia ${fmtPct(n.ramoChefia)}${incluirApoio ? " + apoio " + fmtPct(n.ramoApoio) : ""})</span>` : ""}</dd>
-      </dl>` : ""}
-      <h3>${n.ehDepto ? "Secretaria do Departamento" : "Chefia"}</h3>
-      ${n.chefes.length ? n.chefes.map(p => card(p, "chefe")).join("") :
-        (n.ativo ? `<div class="aviso">⚠ Nenhum Servidor Designado com função de ${n.ehDepto ? "secretaria" : "chefia"} neste setor.</div>` : `<p style="font-size:12.5px;color:var(--muted)">Setor desativado.</p>`)}
-      ${grupo("vice").length ? `<h3>Vice</h3>${grupo("vice").map(p => card(p)).join("")}` : ""}
-      ${!n.ehDepto && grupo("secretario").length ? `<h3>Secretaria</h3>${grupo("secretario").map(p => card(p)).join("")}` : ""}
-      ${grupo("apoio").length ? `<h3>Assessoria / apoio (Anexo III)${incluirApoio ? "" : " · não somado"}</h3><div style="${incluirApoio ? "" : "opacity:.5"}">${grupo("apoio").map(p => card(p)).join("")}</div>` : ""}
-      ${outros.length ? `<details><summary>Outras designações (${outros.length})</summary>${outros.map(p => card(p)).join("")}</details>` : ""}
-      ${n.equipe.length ? `<details class="equipe-lista" ${n.equipe.length <= 30 ? "open" : ""}><summary>Pessoas do setor (${n.equipe.length})</summary>${porVinculo(n).map(g =>
-        `<div class="vinc">${esc(g.v)} (${g.lista.length})</div>` + g.lista.map(p =>
-          `<div class="p"><span><b>${esc(p.nome)}</b>${p.funcao ? `<br><small>${esc(p.funcao)}</small>` : ""}</span><small style="text-align:right">${p.email ? esc(p.email) : ""}${p.tel ? `<br>${esc(p.tel)}` : ""}</small></div>`).join("")).join("")}</details>` : ""}
-      ${filhos.length ? `<h3>Subordinados (${filhos.length})</h3><ul class="sub">${filhos.map(f =>
-        `<li data-id="${f.id}">${f.semChefe ? "⚠ " : ""}<b>${esc(f.sigla)}</b> · ${esc(f.nome)}${f.ativo ? ` <span style="float:right;color:var(--muted)">${fmtPct(f.ramo)}</span>` : ""}</li>`).join("")}</ul>` : ""}`;
-    el.classList.add("aberto");
-    el.querySelector(".fechar").onclick = fecharPainel;
-    el.querySelectorAll(".sub li").forEach(li => li.onclick = () => abrirPainel(+li.dataset.id));
-  }
-  function fecharPainel() {
-    selecionado = null;
-    document.getElementById("painel").classList.remove("aberto");
-    gNos.selectAll(".org-card").classed("selecionado", false);
-  }
-
   function atualizarRotulos() {
     document.getElementById("legenda").innerHTML =
       ORDEM_TIPO.filter(t => mostrarDeptos || t !== DEPTO).map(t => `<span><i style="background:${cor(t)}"></i>${t}</span>`).join("") +
@@ -626,7 +618,7 @@
       `somar apoio (Anexo III) · ${qt}`;
     document.getElementById("lbApoio").parentElement.title = `Assessoria/apoio: ${qt} ${qt === 1 ? "função" : "funções"}${sets.length ? " em " + lista : ""} · lista no painel Resumo por área`;
   }
-  function atualizarTudo() { calcular(); atualizarRotulos(); estatisticas(); render(false); desenharResumo(); if (selecionado) abrirPainel(selecionado); }
+  function atualizarTudo() { calcular(); atualizarRotulos(); estatisticas(); render(false); desenharResumo(); }
 
   // eventos
   document.getElementById("busca").addEventListener("input", aplicarFiltro);
@@ -638,12 +630,10 @@
   });
   document.getElementById("mostraBib").addEventListener("change", e => {
     mostrarBib = e.target.checked;
-    if (selecionado && !visivel(porId.get(selecionado))) fecharPainel();
     atualizarTudo(); setTimeout(ajustar, 50);
   });
   document.getElementById("mostraDeptos").addEventListener("change", e => {
     mostrarDeptos = e.target.checked;
-    if (selecionado && !visivel(porId.get(selecionado))) fecharPainel();
     atualizarTudo(); setTimeout(ajustar, 50);
   });
   document.getElementById("btExpandir").onclick = () => { recolhidos.clear(); render(); setTimeout(ajustar, 380); };
@@ -656,12 +646,13 @@
   document.getElementById("stSem").onclick = () => { filtro = filtro === "sem" ? null : "sem"; aplicarFiltro(); };
   document.getElementById("stCom").onclick = () => { filtro = filtro === "com" ? null : "com"; aplicarFiltro(); };
   document.getElementById("stTotal").onclick = () => { filtro = null; document.getElementById("busca").value = ""; aplicarFiltro(); };
-  document.addEventListener("keydown", e => { if (e.key === "Escape") fecharPainel(); });
   function dimensionar() {
     const el = document.getElementById("organograma");
     el.style.height = Math.max(420, window.innerHeight - el.getBoundingClientRect().top - window.scrollY - 30) + "px";
   }
-  window.addEventListener("resize", () => { dimensionar(); ajustar(0); });
+  // docentes: árvore larga e rasa, cabe melhor inteira na tela
+  const MODO_AJUSTE = MODO === "docentes" ? "tela" : "largura";
+  window.addEventListener("resize", () => { dimensionar(); ajustar(0, MODO_AJUSTE); });
 
   dimensionar();
   calcular();
@@ -669,7 +660,7 @@
   desenharResumo();
   estatisticas();
   render(false);
-  ajustar(0);
+  ajustar(0, MODO_AJUSTE);
 </script>
 @endif
 @endsection

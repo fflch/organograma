@@ -61,12 +61,24 @@ anterior é mantida e o comando termina com erro.
 - %: Anexos II (chefias) e III (assessoria/apoio) da DRH. A tabela fica em `config/organograma.php`.
   Funções docentes (Diretor, Ch. Depto., Vice, CCP, CoC, comissões…) não estão nos anexos e não aparecem.
 - Docentes não aparecem. A exceção é um docente com função de servidor dos anexos (ex.: Chefe Serviço III),
-  que aparece nessa função.
+  e o Diretor da unidade: aparecem como chefes, mas não são funcionários, não somam % e ficam fora da lista
+  Funcionários chefes.
 - Nos Departamentos de Ensino, o card e o painel mostram a secretaria do departamento (Sec Depto Ens Usp)
   no lugar do chefe.
 - A mesma vaga (mesmo `codfncetr` no setor) com duas pessoas conta uma vez só.
-- Na página, Departamentos e secretarias ficam ocultos e fora da soma por padrão. O ramo da Biblioteca
-  fica oculto por padrão, mas é sempre somado.
+- Os números do topo e as somas de % contam sempre todos os setores ativos. "Mostrar secretarias" (Departamentos)
+  e "mostrar Biblioteca" só escondem esses ramos do desenho, para deixá-lo mais compacto; vêm desligados por padrão.
+
+## Páginas
+
+- `/`: organograma. Clicar num setor abre `/setor/{sigla}` (ex.: `/setor/FLC`).
+- `/organograma/docentes` e `/organograma/estagiarios`: o mesmo organograma só com os ramos que têm docentes
+  (ou estagiários), contando essas pessoas nos cards e sem as % de gratificação. No de docentes, o departamento
+  mostra o chefe (Ch Depart Ensino). Clicar num setor abre a lista dessas pessoas no setor.
+- `/pessoas/{lista}`: listas públicas (nome, e-mail @usp.br, telefone, setor): `funcionarios`, `chefes`,
+  `chefes-departamento`, `docentes`, `estagiarios`, `docentes-aposentados`.
+- `/pessoas/{lista}/{sigla}`: a mesma lista só de um setor (ex.: `/pessoas/estagiarios/SCINFOR-08`), com quem chefia primeiro.
+- Setores desativados não aparecem em nenhuma página. Docentes aposentados falecidos (`COMPLPESSOA.dtaflc`) ficam de fora.
 
 ## Onde está cada coisa
 

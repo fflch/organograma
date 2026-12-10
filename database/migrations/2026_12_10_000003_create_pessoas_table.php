@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Cópia local de LOCALIZAPESSOA: pessoas ativas (Servidor, Docente) lotadas em cada setor
+// Cópia local de LOCALIZAPESSOA: servidores, docentes, estagiários (ativos) e docentes aposentados de cada setor
 return new class extends Migration
 {
     public function up(): void
