@@ -193,7 +193,7 @@
     <button class="stat" id="stCom" title="Destacar setores com chefe"><b id="nCom">–</b><span>com chefe</span></button>
     <button class="stat alerta" id="stSem" title="Destacar setores sem chefe"><b id="nSem">–</b><span>sem chefe</span></button>
     <div class="stat soma" title="Soma das % de gratificação (Anexos II e III) de toda a unidade"><b id="nSoma">–</b><span>Σ % unidade</span></div>
-    <div class="stat" title="Servidores e docentes ativos nos setores visíveis"><b id="nPessoas">–</b><span>pessoas</span></div>
+    <div class="stat" title="Servidores ativos nos setores visíveis"><b id="nPessoas">–</b><span>pessoas</span></div>
   </div>
   <div class="ferramentas">
     <input type="search" id="busca" placeholder="Buscar setor, sigla ou pessoa…" aria-label="Buscar">
@@ -245,7 +245,9 @@
     if (bib) marca(bib);
   })();
   DADOS.nos.forEach(n => {
-    n.chefes = n.pessoas.filter(p => p.papel === "chefe");
+    // Departamento: chefe e vice são docentes e não aparecem; quem responde no card é a secretaria
+    n.ehDepto = n.tipo === DEPTO;
+    n.chefes = n.pessoas.filter(p => p.papel === (n.ehDepto ? "secretario" : "chefe"));
     n.semChefe = n.ativo && n.chefes.length === 0;
   });
 
@@ -377,7 +379,7 @@
 
   function linhaChefe(n) {
     if (!n.ativo) return `Desativado em ${fmtData(n.desativado) || "—"}`;
-    if (!n.chefes.length) return "⚠ Sem chefe designado";
+    if (!n.chefes.length) return n.ehDepto ? "⚠ Sem secretaria designada" : "⚠ Sem chefe designado";
     const c = n.chefes[0];
     const extra = n.chefes.length > 1 ? ` <small>+${n.chefes.length - 1}</small>` : "";
     const pill = c.pct != null ? `<span class="pct" title="${esc(c.funcao)} · nível ${String(c.nivel).padStart(2, "0")}">${fmtPct(c.pct)}</span>` : "";
@@ -589,11 +591,11 @@
         ${incluirApoio ? `<dt>Apoio (Anexo III)</dt><dd>${fmtPct(n.propApoio)}</dd>` : ""}
         <dt><b>Σ do ramo</b></dt><dd><b>${fmtPct(n.ramo)}</b>${n.ramo !== n.proprio ? ` <span style="color:var(--muted)">(chefia ${fmtPct(n.ramoChefia)}${incluirApoio ? " + apoio " + fmtPct(n.ramoApoio) : ""})</span>` : ""}</dd>
       </dl>` : ""}
-      <h3>Chefia</h3>
+      <h3>${n.ehDepto ? "Secretaria do Departamento" : "Chefia"}</h3>
       ${n.chefes.length ? n.chefes.map(p => card(p, "chefe")).join("") :
-        (n.ativo ? `<div class="aviso">⚠ Nenhum Servidor Designado com função de chefia neste setor.</div>` : `<p style="font-size:12.5px;color:var(--muted)">Setor desativado.</p>`)}
+        (n.ativo ? `<div class="aviso">⚠ Nenhum Servidor Designado com função de ${n.ehDepto ? "secretaria" : "chefia"} neste setor.</div>` : `<p style="font-size:12.5px;color:var(--muted)">Setor desativado.</p>`)}
       ${grupo("vice").length ? `<h3>Vice</h3>${grupo("vice").map(p => card(p)).join("")}` : ""}
-      ${grupo("secretario").length ? `<h3>Secretaria</h3>${grupo("secretario").map(p => card(p)).join("")}` : ""}
+      ${!n.ehDepto && grupo("secretario").length ? `<h3>Secretaria</h3>${grupo("secretario").map(p => card(p)).join("")}` : ""}
       ${grupo("apoio").length ? `<h3>Assessoria / apoio (Anexo III)${incluirApoio ? "" : " · não somado"}</h3><div style="${incluirApoio ? "" : "opacity:.5"}">${grupo("apoio").map(p => card(p)).join("")}</div>` : ""}
       ${outros.length ? `<details><summary>Outras designações (${outros.length})</summary>${outros.map(p => card(p)).join("")}</details>` : ""}
       ${n.equipe.length ? `<details class="equipe-lista" ${n.equipe.length <= 30 ? "open" : ""}><summary>Pessoas do setor (${n.equipe.length})</summary>${porVinculo(n).map(g =>

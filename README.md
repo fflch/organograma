@@ -59,7 +59,11 @@ anterior é mantida e o comando termina com erro.
 - Hierarquia: `SETOR.codsetspe`. Ativo = sem `dtadtvset` (ou com data futura) e `stavalogn <> 'N'`.
 - Chefia: `LOCALIZAPESSOA.tipvinext = 'Servidor Designado'`, com função iniciada por Chefe, Ch Depart ou Diretor.
 - %: Anexos II (chefias) e III (assessoria/apoio) da DRH. A tabela fica em `config/organograma.php`.
-  Funções docentes (Diretor, Ch. Depto., CCP, CoC…) não estão nos anexos e não somam.
+  Funções docentes (Diretor, Ch. Depto., Vice, CCP, CoC, comissões…) não estão nos anexos e não aparecem.
+- Docentes não aparecem. A exceção é um docente com função de servidor dos anexos (ex.: Chefe Serviço III),
+  que aparece nessa função.
+- Nos Departamentos de Ensino, o card e o painel mostram a secretaria do departamento (Sec Depto Ens Usp)
+  no lugar do chefe.
 - A mesma vaga (mesmo `codfncetr` no setor) com duas pessoas conta uma vez só.
 - Na página, Departamentos e secretarias ficam ocultos e fora da soma por padrão. O ramo da Biblioteca
   fica oculto por padrão, mas é sempre somado.

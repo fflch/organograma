@@ -53,8 +53,11 @@ class Organograma
         $fora = [];
         foreach ($desig as $p) {
             $g = $tabela[self::norm($p->nomfnc)] ?? null;
+            // Só funções dos Anexos II/III (servidores). Funções docentes (Diretor, Ch. Depto., Vice,
+            // CCP, CoC, comissões…) não aparecem. Um docente com função de servidor (ex.: Chefe Serviço III) aparece.
             if ($g === null) {
                 $fora[$p->nomfnc] = true;
+                continue;
             }
             // mesma vaga (mesmo codfncetr no setor) conta uma vez
             $chave = $p->codset . '|' . ($p->codfncetr ?? '');
@@ -81,7 +84,8 @@ class Organograma
         }
 
         $equipe = [];
-        foreach (Pessoa::orderBy('nompes')->get() as $p) {
+        // Docentes não aparecem na lista de pessoas do setor
+        foreach (Pessoa::where('tipvinext', '<>', 'Docente')->orderBy('nompes')->get() as $p) {
             $equipe[$p->codset][] = [
                 'codpes' => (string) $p->codpes,
                 'nome' => $p->nompes,
