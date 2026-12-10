@@ -542,13 +542,18 @@
       (id === "stSem" && filtro === "sem") || (id === "stCom" && filtro === "com") ? "true" : "false"));
   }
 
-  function ajustar(dur = 500) {
+  // modo "largura" (padrão): ocupa toda a largura, alinhado no topo · modo "tela": cabe inteiro na tela
+  function ajustar(dur = 500, modo = "largura") {
     const box = g.node().getBBox();
     const { width, height } = svg.node().getBoundingClientRect();
     if (!box.width) return;
-    const k = Math.min(width / (box.width + 80), height / (box.height + 80), 1.1);
+    const k = modo === "tela"
+      ? Math.min(width / (box.width + 80), height / (box.height + 80), 1.1)
+      : Math.min(width / (box.width + 40), 2.5);
     const tx = width / 2 - k * (box.x + box.width / 2);
-    const ty = (height - k * box.height) / 2 - k * box.y;
+    const ty = modo === "tela" || k * box.height + 40 <= height
+      ? (height - k * box.height) / 2 - k * box.y
+      : 20 - k * box.y;
     svg.transition().duration(dur).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(k));
   }
 
@@ -644,7 +649,7 @@
     render(); setTimeout(ajustar, 380);
   };
   document.getElementById("btResumo").onclick = () => alternarResumo();
-  document.getElementById("btAjustar").onclick = () => ajustar();
+  document.getElementById("btAjustar").onclick = () => ajustar(500, "tela");
   document.getElementById("stSem").onclick = () => { filtro = filtro === "sem" ? null : "sem"; aplicarFiltro(); };
   document.getElementById("stCom").onclick = () => { filtro = filtro === "com" ? null : "com"; aplicarFiltro(); };
   document.getElementById("stTotal").onclick = () => { filtro = null; document.getElementById("busca").value = ""; aplicarFiltro(); };

@@ -67,4 +67,14 @@ anterior é mantida e o comando termina com erro.
 - `routes/console.php`: agendamento diário
 - `app/Services/Organograma.php`: monta os nós (setores + pessoas + %) a partir da cópia local
 - `resources/views/index.blade.php`: página do organograma (D3 em `public/js/d3.min.js`)
-- `database/migrations/*_create_setores_table.php` e `*_create_designacoes_table.php`: tabelas locais
+- `database/migrations/*_create_setores_table.php`, `*_create_designacoes_table.php` e `*_create_pessoas_table.php`: tabelas locais
+
+## Imagem Docker
+
+A cada tag publicada no GitHub, o workflow `.github/workflows/docker.yml` gera a imagem e envia para
+`ghcr.io/<usuario-ou-org>/organograma:<tag>`:
+
+    git tag 1.0.0
+    git push origin 1.0.0
+
+O `.dockerignore` impede que o `.env` e os logs entrem na imagem.

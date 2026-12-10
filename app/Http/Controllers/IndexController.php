@@ -11,11 +11,12 @@ class IndexController extends Controller
     {
         $dados = Organograma::dados();
 
-        // nº USP só vai para a página de quem está logado e é admin (SENHAUNICA_ADMINS)
+        // nº USP e e-mail das pessoas só vão para a página de quem está logado e é admin (SENHAUNICA_ADMINS)
         if (!Gate::allows('admin')) {
-            $dados['nos'] = array_map(function ($n) {
-                $n['pessoas'] = array_map(fn ($p) => array_merge($p, ['codpes' => null]), $n['pessoas']);
-                $n['equipe'] = array_map(fn ($p) => array_merge($p, ['codpes' => null]), $n['equipe']);
+            $oculta = fn ($p) => array_merge($p, ['codpes' => null, 'email' => null]);
+            $dados['nos'] = array_map(function ($n) use ($oculta) {
+                $n['pessoas'] = array_map($oculta, $n['pessoas']);
+                $n['equipe'] = array_map($oculta, $n['equipe']);
                 return $n;
             }, $dados['nos']);
         }
