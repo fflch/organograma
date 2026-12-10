@@ -13,6 +13,9 @@ vêm sempre do replicado.
     php artisan key:generate
     php artisan migrate
 
+Em produção, `APP_URL` deve ser o endereço público com `https` (ex.: `https://organograma.fflch.usp.br`):
+o tema usa esse valor no `<base href>` e, com `http`, o navegador bloqueia os scripts (a página fica sem o organograma).
+
 Preencha no `.env` a conexão do replicado (`REPLICADO_HOST`, `REPLICADO_PORT`, `REPLICADO_DATABASE`,
 `REPLICADO_USERNAME`, `REPLICADO_PASSWORD`) e a unidade (`ORGANOGRAMA_CODUND`, padrão 8).
 

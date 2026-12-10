@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Em produção a aplicação fica atrás de um proxy (Traefik) que termina o HTTPS:
+        // confia nos cabeçalhos X-Forwarded-* para gerar URLs https corretas.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

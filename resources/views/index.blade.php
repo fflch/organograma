@@ -220,7 +220,8 @@
 @section('javascripts_bottom')
 @parent
 @if (!empty($dados['nos']))
-<script src="{{ asset('js/d3.min.js') }}"></script>
+{{-- caminho relativo ao <base href> do tema, como os assets do próprio tema (evita http atrás de proxy https) --}}
+<script src="js/d3.min.js"></script>
 <script>
   const DADOS = @json($dados);
 
