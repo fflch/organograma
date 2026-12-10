@@ -13,7 +13,7 @@ $menu = [
         'text' => '<i class="fas fa-users"></i> Pessoas',
         'submenu' => [
             ['text' => 'Funcionários', 'url' => 'pessoas/funcionarios'],
-            ['text' => 'Funcionários chefes', 'url' => 'pessoas/chefes'],
+            ['text' => 'Chefes administrativos', 'url' => 'pessoas/chefes'],
             ['text' => 'Chefes de departamento', 'url' => 'pessoas/chefes-departamento'],
             ['text' => 'Docentes', 'url' => 'pessoas/docentes'],
             ['text' => 'Estagiários', 'url' => 'pessoas/estagiarios'],

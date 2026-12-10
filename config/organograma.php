@@ -42,4 +42,9 @@ return [
         'assist exec i' => ['III', 11, 10.0],
         'sec depto ens usp' => ['III', 10, 15.0],
     ],
+
+    // Além das chefias (Anexo II) e das secretarias de departamento, entram em "Chefes administrativos"
+    // estes servidores (codpes): Miraldo, Nelson e Dayane (assistentes da Diretoria).
+    'chefes_administrativos_extra' => array_filter(array_map('trim', explode(',',
+        env('ORGANOGRAMA_CHEFES_ADM_EXTRA', '3054138,1463002,3317068')))),
 ];

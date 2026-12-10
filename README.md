@@ -62,7 +62,8 @@ anterior é mantida e o comando termina com erro.
   Funções docentes (Diretor, Ch. Depto., Vice, CCP, CoC, comissões…) não estão nos anexos e não aparecem.
 - Docentes não aparecem. A exceção é um docente com função de servidor dos anexos (ex.: Chefe Serviço III),
   e o Diretor da unidade: aparecem como chefes, mas não são funcionários, não somam % e ficam fora da lista
-  Funcionários chefes.
+  Chefes administrativos (que traz as chefias do Anexo II, as secretarias de departamento e os servidores
+  de `chefes_administrativos_extra` em `config/organograma.php`).
 - Nos Departamentos de Ensino, o card e o painel mostram a secretaria do departamento (Sec Depto Ens Usp)
   no lugar do chefe.
 - A mesma vaga (mesmo `codfncetr` no setor) com duas pessoas conta uma vez só.

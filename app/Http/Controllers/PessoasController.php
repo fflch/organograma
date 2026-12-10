@@ -15,7 +15,7 @@ class PessoasController extends Controller
 {
     const LISTAS = [
         'funcionarios' => ['titulo' => 'Funcionários', 'vinculo' => 'Servidor'],
-        'chefes' => ['titulo' => 'Funcionários chefes'],
+        'chefes' => ['titulo' => 'Chefes administrativos'],
         'chefes-departamento' => ['titulo' => 'Chefes de departamento'],
         'docentes' => ['titulo' => 'Docentes', 'vinculo' => 'Docente'],
         'estagiarios' => ['titulo' => 'Estagiários', 'vinculo' => 'Estagiário'],
@@ -37,11 +37,17 @@ class PessoasController extends Controller
             }
         }
 
-        // "Funcionários chefes" só tem servidores (um docente numa chefia de servidor fica de fora)
+        // "Chefes administrativos": chefias de servidor (Anexo II), secretarias de departamento e os
+        // servidores listados em organograma.chefes_administrativos_extra. Só servidores (um docente fica de fora).
         $servidores = Pessoa::where('tipvinext', 'Servidor')->pluck('codpes')->flip();
+        $extra = array_flip(config('organograma.chefes_administrativos_extra', []));
         $todas = match ($lista) {
             'chefes' => $this->designados($setores,
-                fn ($d, $g) => $g !== null && $g[0] === 'II' && $servidores->has($d->codpes), 'Servidor'),
+                fn ($d, $g) => $servidores->has($d->codpes) && (
+                    ($g !== null && $g[0] === 'II')
+                    || Organograma::papel($d->nomfnc) === 'secretario'
+                    || isset($extra[(string) $d->codpes])
+                ), 'Servidor'),
             'chefes-departamento' => $this->designados($setores,
                 fn ($d) => in_array(Organograma::papel($d->nomfnc), ['chefe', 'vice'])
                     && ($setores[$d->codset]['tipo'] ?? null) === 'Departamento de Ensino', 'Docente'),
