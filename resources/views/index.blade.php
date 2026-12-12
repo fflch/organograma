@@ -483,86 +483,49 @@
   const fmtData = s => s ? s.split("-").reverse().join("/") : "";
 
   const MAXCOL = 6, GCOL = 30, STUB = 18;
-  // largura máxima de uma linha (cabem 4 caixas); passou disso, os seguintes descem para a linha de baixo
-  const LARG_MAX = 4 * W + 3 * GX, TR = 12;
-  // layout de organograma: irmãos lado a lado (empilhar sugere subordinação).
-  // A Diretoria e os setores logo abaixo dela ficam alinhados numa linha só. Daí para baixo, irmãos
-  // que não cabem em LARG_MAX quebram em novas linhas, ligadas ao pai por um tronco à esquerda:
-  // ramos diferentes não precisam estar alinhados entre si, e o desenho cresce na vertical.
-  function layout(d) {
+  // layout de organograma: subárvores lado a lado; filhos-folha empilhados em colunas
+  function layout(d, y) {
+    d.y = y;
     const kids = d.children || [];
-    d.linhas = null;
-    if (!kids.length) { d.w = W; d.h = H; return; }
-    // só os Departamentos sob a Diretoria vão empilhados em colunas, para compactar;
-    // no de docentes eles são o assunto e ficam lado a lado
-    const empilha = k => !k.children && d.depth === 0 && MODO !== "docentes" && k.data.tipo === DEPTO;
-    const itens = [];
+    if (!kids.length) { d.w = W; return; }
+    const blocos = [];
+    // filhos diretos da Diretoria ficam sempre lado a lado (empilhar sugere subordinação)
+    // Departamentos sob a Diretoria vão empilhados; no de docentes eles são o assunto e ficam lado a lado
+    const empilha = k => !k.children && (d.depth > 0 || (MODO !== "docentes" && k.data.tipo === DEPTO));
+    kids.filter(k => !empilha(k)).forEach(k => { layout(k, y + H + GY); blocos.push({ sub: k, w: k.w }); });
+    const folhas = kids.filter(empilha);
     let col = null, tipoAnt = null;
-    kids.forEach(k => {
-      if (empilha(k)) {
-        if (!col || col.itens.length >= MAXCOL || k.data.tipo !== tipoAnt) { col = { itens: [], w: W + STUB }; itens.push(col); }
-        col.itens.push(k); tipoAnt = k.data.tipo;
-        col.h = col.itens.length * (H + GCOL) - GCOL;
-        k.w = W; k.h = H; k.linhas = null;
-        return;
-      }
-      layout(k);
-      itens.push({ sub: k, w: k.w, h: k.h, folha: !k.children });
+    folhas.forEach(k => {
+      if (!col || col.itens.length >= MAXCOL || k.data.tipo !== tipoAnt) { col = { itens: [], w: W + STUB }; blocos.push(col); }
+      col.itens.push(k); tipoAnt = k.data.tipo;
+      k.w = W;
     });
-    // os setores logo abaixo da Diretoria ficam todos alinhados numa linha só; a quebra vale dos níveis abaixo
-    const lim = d.depth === 0 ? Infinity : LARG_MAX;
-    // folhas irmãs consecutivas ficam juntas, quebrando em linhas de até LARG_MAX
-    const grupos = [];
-    itens.forEach(it => {
-      const ult = grupos[grupos.length - 1];
-      if (it.folha && ult && ult.folha && ult.w + GX + it.w <= lim) { ult.itens.push(it); ult.w += GX + it.w; }
-      else grupos.push({ folha: !!it.folha, itens: [it], w: it.w });
-    });
-    const cap = Math.max(lim, ...grupos.map(gr => gr.w));
-    const linhas = [];
-    let lin = null;
-    grupos.forEach(gr => {
-      if (!lin || lin.w + GX + gr.w > cap) { lin = { itens: [], w: -GX, h: 0 }; linhas.push(lin); }
-      lin.itens.push(...gr.itens); lin.w += GX + gr.w;
-      lin.h = Math.max(lin.h, ...gr.itens.map(it => it.h));
-    });
-    d.linhas = linhas;
-    d.larg = Math.max(...linhas.map(l => l.w));
-    d.w = Math.max(W, d.larg + (linhas.length > 1 ? 2 * TR : 0));
-    d.h = H + linhas.reduce((s, l) => s + GY + l.h, 0);
+    const total = blocos.reduce((s, b) => s + b.w, 0) + GX * (blocos.length - 1);
+    d.w = Math.max(W, total);
+    d.blocos = blocos; d.total = total;
   }
-  function posicionar(d, x, y) {
-    d.x = x; d.y = y;
-    if (!d.linhas) return;
-    const varias = d.linhas.length > 1, x0 = x - d.larg / 2;
-    d.troncoX = x0 - TR;
-    let yl = y + H + GY;
-    d.linhas.forEach((lin, r) => {
-      // uma linha só: centrada sob o pai · várias: alinhadas à esquerda, junto ao tronco
-      let cur = varias ? x0 : x - lin.w / 2;
-      lin.itens.forEach(it => {
-        if (it.sub) { posicionar(it.sub, cur + it.w / 2, yl); it.sub.via = null; it.sub.linha = r; it.sub.yBus = yl - GY / 2; }
-        else it.itens.forEach((k, i) => {
-          k.y = yl + i * (H + GCOL); k.x = cur + STUB + W / 2; k.via = cur + 6;
-          k.linha = r; k.yBus = yl - GY / 2;
-        });
-        cur += it.w + GX;
+  function posicionar(d, x) {
+    d.x = x;
+    if (!d.blocos) return;
+    let cur = x - d.total / 2;
+    const yFilho = d.y + H + GY;
+    d.blocos.forEach(b => {
+      if (b.sub) { posicionar(b.sub, cur + b.w / 2); b.sub.via = null; }
+      else b.itens.forEach((k, i) => {
+        k.y = yFilho + i * (H + GCOL); k.x = cur + STUB + W / 2; k.via = cur + 6; k.blocos = null;
       });
-      yl += lin.h + GY;
+      cur += b.w + GX;
     });
   }
   function caminho(l) {
-    const s = l.source, t = l.target, y1 = s.y + H;
-    const ini = t.linha > 0
-      ? `M${s.x},${y1}V${y1 + GY / 2}H${s.troncoX}V${t.yBus}`
-      : `M${s.x},${y1}V${t.yBus}`;
-    if (t.via == null) return `${ini}H${t.x}V${t.y}`;
-    return `${ini}H${t.via}V${t.y + H / 2}H${t.x - W / 2}`;
+    const s = l.source, t = l.target, y1 = s.y + H, bus = y1 + GY / 2;
+    if (t.via == null) return `M${s.x},${y1}V${bus}H${t.x}V${t.y}`;
+    return `M${s.x},${y1}V${bus}H${t.via}V${t.y + H / 2}H${t.x - W / 2}`;
   }
 
   function render(anima = true) {
     const raiz = montarArvore();
-    layout(raiz); posicionar(raiz, 0, 0);
+    layout(raiz, 0); posicionar(raiz, 0);
     const t = svg.transition().duration(anima ? 350 : 0);
 
     const links = gLinks.selectAll("path.link").data(raiz.links(), d => d.target.data.id);
