@@ -370,8 +370,9 @@
     if (muda) atualizarTudo();
   }
   function tabelaApoio() {
+    // secretárias de departamento (Sec Depto Ens Usp) ficam fora desta lista
     const linhas = [];
-    DADOS.nos.filter(conta).forEach(n => n.pessoas.filter(p => p.anexo === "III").forEach(p => linhas.push({ p, n })));
+    DADOS.nos.filter(conta).forEach(n => n.pessoas.filter(p => p.anexo === "III" && !/^sec\s+depto\s+ens\s+usp/i.test((p.funcao || "").trim())).forEach(p => linhas.push({ p, n })));
     if (!linhas.length) return "";
     linhas.sort((a, b) => b.p.pct - a.p.pct || a.p.nome.localeCompare(b.p.nome, "pt"));
     const soma = linhas.filter(l => l.p.conta).reduce((s, l) => s + l.p.pct, 0);
@@ -515,7 +516,8 @@
       if (it.folha && ult && ult.folha) { ult.itens.push(it); ult.w += GX + it.w; }
       else grupos.push({ folha: !!it.folha, itens: [it], w: it.w });
     });
-    const cap = Math.max(LARG_MAX, ...grupos.map(gr => gr.w));
+    // os setores logo abaixo da Diretoria ficam todos alinhados numa linha só; a quebra vale dos níveis abaixo
+    const cap = d.depth === 0 ? Infinity : Math.max(LARG_MAX, ...grupos.map(gr => gr.w));
     const linhas = [];
     let lin = null;
     grupos.forEach(gr => {
