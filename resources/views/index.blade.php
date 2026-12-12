@@ -482,15 +482,15 @@
   const fmtData = s => s ? s.split("-").reverse().join("/") : "";
 
   const MAXCOL = 6, GCOL = 30, STUB = 18;
-  // layout de organograma: subárvores lado a lado; filhos-folha empilhados em colunas
+  // layout de organograma: subárvores e setores irmãos lado a lado (empilhar sugere subordinação)
   function layout(d, y) {
     d.y = y;
     const kids = d.children || [];
     if (!kids.length) { d.w = W; return; }
     const blocos = [];
-    // filhos diretos da Diretoria ficam sempre lado a lado (empilhar sugere subordinação)
-    // Departamentos sob a Diretoria vão empilhados; no de docentes eles são o assunto e ficam lado a lado
-    const empilha = k => !k.children && (d.depth > 0 || (MODO !== "docentes" && k.data.tipo === DEPTO));
+    // só os Departamentos sob a Diretoria vão empilhados em colunas, para compactar;
+    // no de docentes eles são o assunto e ficam lado a lado
+    const empilha = k => !k.children && d.depth === 0 && MODO !== "docentes" && k.data.tipo === DEPTO;
     kids.filter(k => !empilha(k)).forEach(k => { layout(k, y + H + GY); blocos.push({ sub: k, w: k.w }); });
     const folhas = kids.filter(empilha);
     let col = null, tipoAnt = null;
