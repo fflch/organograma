@@ -483,12 +483,12 @@
   const fmtData = s => s ? s.split("-").reverse().join("/") : "";
 
   const MAXCOL = 6, GCOL = 30, STUB = 18;
-  // largura máxima de uma linha de ramos; passou disso, os ramos seguintes descem para a linha de baixo
-  const LARG_MAX = 1800, TR = 12;
+  // largura máxima de uma linha (cabem 4 caixas); passou disso, os seguintes descem para a linha de baixo
+  const LARG_MAX = 4 * W + 3 * GX, TR = 12;
   // layout de organograma: irmãos lado a lado (empilhar sugere subordinação).
-  // Setores irmãos sem filhos ficam sempre na mesma linha. Ramos (irmãos com filhos) que não cabem
-  // em LARG_MAX quebram em novas linhas, ligadas ao pai por um tronco à esquerda: ramos diferentes
-  // não precisam estar alinhados entre si, e o desenho ocupa mais a vertical que a horizontal.
+  // A Diretoria e os setores logo abaixo dela ficam alinhados numa linha só. Daí para baixo, irmãos
+  // que não cabem em LARG_MAX quebram em novas linhas, ligadas ao pai por um tronco à esquerda:
+  // ramos diferentes não precisam estar alinhados entre si, e o desenho cresce na vertical.
   function layout(d) {
     const kids = d.children || [];
     d.linhas = null;
@@ -509,15 +509,16 @@
       layout(k);
       itens.push({ sub: k, w: k.w, h: k.h, folha: !k.children });
     });
-    // folhas irmãs consecutivas formam um grupo que não se divide entre linhas
+    // os setores logo abaixo da Diretoria ficam todos alinhados numa linha só; a quebra vale dos níveis abaixo
+    const lim = d.depth === 0 ? Infinity : LARG_MAX;
+    // folhas irmãs consecutivas ficam juntas, quebrando em linhas de até LARG_MAX
     const grupos = [];
     itens.forEach(it => {
       const ult = grupos[grupos.length - 1];
-      if (it.folha && ult && ult.folha) { ult.itens.push(it); ult.w += GX + it.w; }
+      if (it.folha && ult && ult.folha && ult.w + GX + it.w <= lim) { ult.itens.push(it); ult.w += GX + it.w; }
       else grupos.push({ folha: !!it.folha, itens: [it], w: it.w });
     });
-    // os setores logo abaixo da Diretoria ficam todos alinhados numa linha só; a quebra vale dos níveis abaixo
-    const cap = d.depth === 0 ? Infinity : Math.max(LARG_MAX, ...grupos.map(gr => gr.w));
+    const cap = Math.max(lim, ...grupos.map(gr => gr.w));
     const linhas = [];
     let lin = null;
     grupos.forEach(gr => {
