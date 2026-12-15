@@ -196,7 +196,7 @@
     <div class="busca">
       <input type="search" id="busca" placeholder="Buscar setor, sigla ou pessoa…" aria-label="Buscar">
     </div>
-    <div class="opcoes" @if ($modo !== 'funcionarios') style="display:none" @endif role="group" aria-label="Opções de exibição">
+    <div class="opcoes" @if (auth()->guest() || $modo !== 'funcionarios') style="display:none" @endif role="group" aria-label="Opções de exibição">
       <label class="chk" title="Somar as funções de assessoria/apoio (Anexo III) nas %"><input type="checkbox" id="incluiApoio" checked><span id="lbApoio">somar apoio (Anexo III)</span></label>
       <label class="chk" title="Só visual: mostra ou esconde os Departamentos no desenho"><input type="checkbox" id="mostraDeptos"><span>secretarias</span></label>
       <label class="chk" title="Só visual: mostra ou esconde o ramo da Biblioteca no desenho"><input type="checkbox" id="mostraBib"><span>Biblioteca</span></label>
