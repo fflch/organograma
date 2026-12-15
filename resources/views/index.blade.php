@@ -189,7 +189,7 @@
     <button class="stat" id="stTotal" title="Mostrar todos"><b id="nTotal">–</b><span>{{ ['funcionarios' => 'setores ativos', 'docentes' => 'departamentos', 'estagiarios' => 'setores com estagiários'][$modo] }}</span></button>
     <button class="stat" id="stCom" @if ($modo === 'estagiarios') style="display:none" @endif title="Destacar setores com chefe"><b id="nCom">–</b><span>com chefe</span></button>
     <button class="stat alerta" id="stSem" @if ($modo !== 'funcionarios') style="display:none" @endif title="Destacar setores sem chefe"><b id="nSem">–</b><span>sem chefe</span></button>
-    <div class="stat soma" @if ($modo !== 'funcionarios') style="display:none" @endif title="Soma das % de gratificação (Anexos II e III) de toda a unidade"><b id="nSoma">–</b><span>Σ % unidade</span></div>
+    <div class="stat soma" @if (auth()->guest() || $modo !== 'funcionarios') style="display:none" @endif title="Soma das % de gratificação (Anexos II e III) de toda a unidade"><b id="nSoma">–</b><span>Σ % unidade</span></div>
     <div class="stat" title="{{ $modos[$modo]['titulo'] }} da unidade"><b id="nPessoas">–</b><span>{{ ['funcionarios' => 'pessoas', 'docentes' => 'docentes', 'estagiarios' => 'estagiários'][$modo] }}</span></div>
   </div>
   <div class="ferramentas">
@@ -202,7 +202,7 @@
       <label class="chk" title="Só visual: mostra ou esconde o ramo da Biblioteca no desenho"><input type="checkbox" id="mostraBib"><span>Biblioteca</span></label>
     </div>
     <div class="acoes">
-      <button class="org-btn" id="btResumo" @if ($modo !== 'funcionarios') style="display:none" @endif aria-pressed="false">Resumo por área</button>
+      <button class="org-btn" id="btResumo" @if (auth()->guest() || $modo !== 'funcionarios') style="display:none" @endif aria-pressed="false">Resumo por área</button>
       <div class="grupo-btn" role="group" aria-label="Visualização">
         <button class="org-btn" id="btExpandir">Expandir tudo</button>
         <button class="org-btn" id="btRecolher">Recolher</button>
@@ -230,6 +230,8 @@
   const DADOS = @json($dados);
   // funcionarios (principal, com as % de gratificação) · docentes · estagiarios (só a contagem de pessoas)
   const MODO = @json($modo), FUNC = MODO === "funcionarios";
+  // as % de gratificação só aparecem para quem está logado (para visitantes, nem vêm em DADOS)
+  const VER_PCT = @json(auth()->check());
   const URL_LISTA = @json(route('pessoas', [$modo === 'funcionarios' ? 'funcionarios' : $modo, '__SIGLA__']));
   const URL_SETOR = @json(route('setor', ['sigla' => '__SIGLA__']));
   const urlSetor = sigla => URL_SETOR.replace("__SIGLA__", encodeURIComponent(sigla));
@@ -332,6 +334,7 @@
     return { lista, total: raiz.ramo };
   }
   function desenharResumo() {
+    if (!VER_PCT) return;
     const { lista, total } = areas();
     const max = Math.max(...lista.map(a => a.total), 1);
     const pctTot = v => total ? (v / total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "–";
@@ -468,7 +471,7 @@
     if (el && !el.contains(e.relatedTarget)) dica.style.display = "none";
   });
   function linhaRamo(d) {
-    if (!FUNC) return "";
+    if (!FUNC || !VER_PCT) return "";
     const n = d.data;
     if (!n.ativo) return "";
     const temFilhos = (filhosDe.get(n.id) || []).some(visivel);

@@ -66,6 +66,7 @@ anterior é mantida e o comando termina com erro.
   de `chefes_administrativos_extra` em `config/organograma.php`).
 - Nos Departamentos de Ensino, o card e o painel mostram a secretaria do departamento (Sec Depto Ens Usp)
   no lugar do chefe.
+- As % (e o anexo e o nível das funções) só aparecem para quem está logado; no organograma público elas nem são enviadas ao navegador.
 - A mesma vaga (mesmo `codfncetr` no setor) com duas pessoas conta uma vez só.
 - Os números do topo e as somas de % contam sempre todos os setores ativos. "Mostrar secretarias" (Departamentos)
   e "mostrar Biblioteca" só escondem esses ramos do desenho, para deixá-lo mais compacto; vêm desligados por padrão.

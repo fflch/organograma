@@ -176,15 +176,19 @@ class Organograma
         ];
     }
 
-    /** nº USP e e-mail das pessoas só vão para quem está logado e é admin (SENHAUNICA_ADMINS). */
+    /**
+     * nº USP e e-mail das pessoas só vão para quem está logado e é admin (SENHAUNICA_ADMINS).
+     * As % de gratificação (e o anexo e o nível, que levam a elas) só vão para quem está logado.
+     */
     public static function ocultarPrivados(array $dados): array
     {
         if (\Illuminate\Support\Facades\Gate::allows('admin')) {
             return $dados;
         }
         $oculta = fn ($p) => array_merge($p, ['codpes' => null, 'email' => null]);
-        $dados['nos'] = array_map(function ($n) use ($oculta) {
-            $n['pessoas'] = array_map($oculta, $n['pessoas']);
+        $semPct = auth()->check() ? [] : ['anexo' => null, 'nivel' => null, 'pct' => null, 'conta' => false];
+        $dados['nos'] = array_map(function ($n) use ($oculta, $semPct) {
+            $n['pessoas'] = array_map(fn ($p) => array_merge($oculta($p), $semPct), $n['pessoas']);
             $n['equipe'] = array_map($oculta, $n['equipe']);
             return $n;
         }, $dados['nos']);

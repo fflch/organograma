@@ -3,6 +3,7 @@
 @section('title', $n['sigla'] . ' · Organograma ' . $sigla)
 
 @php
+  $verPct = auth()->check(); // as % de gratificação só aparecem para quem está logado
   $pct = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, ',', '.'), '0'), ',') . '%';
   $data = fn ($d) => $d ? \Carbon\Carbon::parse($d)->format('d/m/Y') : '';
   $nivel = fn ($p) => str_pad((string) $p['nivel'], 2, '0', STR_PAD_LEFT);
@@ -87,7 +88,7 @@
       @if ($n['desativado'])<dt>Desativado em</dt><dd>{{ $data($n['desativado']) }}</dd>@endif
       @if ($gerado)<dt>Dados de</dt><dd>{{ $gerado }}</dd>@endif
     </dl>
-    @if ($n['ativo'])
+    @if ($verPct && $n['ativo'])
     <dl>
       <dt>Chefia (Anexo II)</dt><dd>{{ $pct($n['propChefia']) }}</dd>
       <dt>Apoio (Anexo III)</dt><dd>{{ $pct($n['propApoio']) }}</dd>
@@ -102,9 +103,9 @@
   </div>
 
   @php
-    $cartao = function ($p, $cls = '') use ($pct, $data, $nivel) {
+    $cartao = function ($p, $cls = '') use ($verPct, $pct, $data, $nivel) {
       $h = '<div class="pessoa ' . $cls . '">';
-      $h .= $p['pct'] === null ? '<span class="fora">' . (($p['docente'] ?? false) ? 'docente · não soma' : 'fora dos anexos') . '</span>'
+      if ($verPct) $h .= $p['pct'] === null ? '<span class="fora">' . (($p['docente'] ?? false) ? 'docente · não soma' : 'fora dos anexos') . '</span>'
         : '<span class="pct ' . ($p['anexo'] === 'III' ? 'apoio' : '') . '" title="Anexo ' . e($p['anexo']) . ' · nível ' . $nivel($p) . '">' . $pct($p['pct']) . '</span>';
       $h .= '<b>' . e($p['nome']) . '</b><span>' . e($p['funcao']);
       if ($p['nivel']) $h .= ' (nível ' . $nivel($p) . ')';
@@ -133,7 +134,7 @@
     <h2>Secretaria</h2><div class="pessoas">@foreach ($s as $p){!! $cartao($p) !!}@endforeach</div>
   @endif
   @if ($a = $grupo('apoio'))
-    <h2>Assessoria / apoio (Anexo III)</h2><div class="pessoas">@foreach ($a as $p){!! $cartao($p) !!}@endforeach</div>
+    <h2>Assessoria / apoio{{ $verPct ? ' (Anexo III)' : '' }}</h2><div class="pessoas">@foreach ($a as $p){!! $cartao($p) !!}@endforeach</div>
   @endif
   @if ($outros)
     <h2>Outras designações ({{ count($outros) }})</h2><div class="pessoas">@foreach ($outros as $p){!! $cartao($p) !!}@endforeach</div>
@@ -142,7 +143,7 @@
   @if ($n['subordinados'])
     <h2>Subordinados ({{ count($n['subordinados']) }})</h2>
     <table>
-      <tr><th>Sigla</th><th>Nome</th><th>Chefia</th><th class="n">Σ ramo</th></tr>
+      <tr><th>Sigla</th><th>Nome</th><th>Chefia</th>@if ($verPct)<th class="n">Σ ramo</th>@endif</tr>
       @foreach ($n['subordinados'] as $f)
         @php $ch = \App\Services\Organograma::chefes($f); @endphp
         <tr class="{{ $f['ativo'] ? '' : 'inativo' }}">
@@ -154,7 +155,7 @@
             @else <span class="sem">⚠ sem {{ $f['tipo'] === 'Departamento de Ensino' ? 'secretaria' : 'chefe' }}</span>
             @endif
           </td>
-          <td class="n">{{ $f['ativo'] ? $pct($f['ramo']) : '' }}</td>
+          @if ($verPct)<td class="n">{{ $f['ativo'] ? $pct($f['ramo']) : '' }}</td>@endif
         </tr>
       @endforeach
     </table>
